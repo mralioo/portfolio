@@ -76,7 +76,7 @@
     },
     "resumeLink": {
       "title": "View full résumé",
-      "visible": true
+      "visible": false
     },
     "githubLink": {
       "title": "More on GitHub",

@@ -1,23 +1,26 @@
 {
   "profile": {
     "name": "Ali Alouane",
-    "role": "ML/AI Engineer · GenAI, Robotics & Physical AI",
+    "role": "ML/AI Engineer · GenAI, AI Security & Physical AI",
     "location": "Berlin, Germany",
     "intro": [
       "I build **generative AI that ships**: LLMs, RAG and agentic systems, taken from first prototype to production.",
+      "I'm co-founding **Speedrun**, a startup making autonomous AI more **secure and aligned** through red-team agents that find where AI systems break.",
       "Outside my day job, I build robots that learn: I’m teaching a self-built robotic arm to see and act with **vision-language-action models**."
     ],
     "quote": "AI is the next industrial revolution. I want to help steer it toward the most good, for the most people.",
     "status": "Open to AI Engineering roles · Berlin, Germany",
     "motto": "Move fast on evidence. Move carefully on power.",
     "email": "mr.ali.alouane@gmail.com",
-    "resumeUrl": "/resume.pdf",
+    "resumeUrl": "",
     "calendlyUrl": "https://calendly.com/mr_ali-alouane",
     "github": "https://github.com/mralioo",
     "linkedin": "https://www.linkedin.com/in/ali-alouane/",
     "about": [
       "I'm an **ML/AI Engineer** who takes generative AI from a whiteboard idea to a system real users depend on. My focus is **LLM applications**, **retrieval-augmented generation (RAG)**, and **agentic, multi-agent systems**, plus the evaluation, guardrails, and LLMOps that make them trustworthy in production.",
-      "Currently I'm building LLM platforms at [ITUC GmbH](https://www.ituc.de). Before that I co-founded the edge-AI startup **ROVEONE**, and I was the first ML engineer at **truemetrics (YC S23)**, shipping time-series ML on AWS. This year our agentic systems won [1st place at the InnoTrans 2026 Hackathon](#projects). ",
+      "Currently I'm building LLM platforms at [ITUC GmbH](https://www.ituc.de). Before that I co-founded the edge-AI startup **ROVEONE**, and I was the first ML engineer at **truemetrics (YC S23)**, shipping time-series ML on AWS.",
+      "I care deeply about **AI security and alignment**, and I'm co-founding **Speedrun — Security for Autonomous AI** to help teams understand and control the risks of increasingly autonomous AI. We start from offensive security: testing how AI applications and agents can be manipulated, where their controls fail, and whether proposed defenses actually work. We're exploring coordinated **red-team agents** that systematically test systems, reproduce failures and generate evidence engineers can act on; my focus is agent orchestration, evaluation, reproducible test environments and secure infrastructure.",
+      "Drawing on my background in electrical engineering and AI, I'm also exploring **physical AI security**: how these methods extend to connected devices and robotics, where software decisions have physical consequences. We're currently validating customer needs and defining our first product. The long-term aim: make powerful AI easier to deploy responsibly — with clear permissions, verifiable behavior and reliable recovery — while strengthening Europe's capacity to build and operate its own AI infrastructure.",
       "Outside my day job, I'm building a robotic arm from scratch, from the motors and electronics up, and teaching it to handle objects on its own with **vision-language-action (VLA) models**: it learns first by copying demonstrations (imitation learning), then improves by trial and error (reinforcement learning). More in [Physical AI](#lab). In my free time I fly racing drones, build small self-driving cars, run, and train karate."
     ]
   },

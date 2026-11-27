@@ -59,8 +59,6 @@ where things live:
 | Physical AI lab, hackathons, hobbies, clubs | `src/data/content/extras.json` |
 | Projects (+ `image:` thumbnail in `public/projects/`) | `src/content/projects/*.md` |
 | Blog posts | `src/content/blog/*.md` |
-| Resume PDF | `public/resume.pdf` |
-| Profile photo | `public/profile.jpg` (not yet wired into the UI — add an `<img>` where you want it) |
 
 ## Local development
 

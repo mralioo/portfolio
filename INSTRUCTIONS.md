@@ -47,7 +47,6 @@ Checklist while you're looking at it:
       `Projects`, `Blog`, `Contact`)
 - [ ] `/blog` lists your posts; each post page opens and renders correctly
 - [ ] Each project card links to the right GitHub repo
-- [ ] Resume link (`/resume.pdf`) downloads/opens
 - [ ] Check it on a narrow browser window (mobile width) too
 
 If anything looks wrong, fix it, then re-run `make verify` — it rebuilds from

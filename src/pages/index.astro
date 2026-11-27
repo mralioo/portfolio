@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
-import PersonaAvatar from '../components/PersonaAvatar.astro';
 import Journey from '../components/Journey.astro';
 import { experienceJourney, learningJourney } from '../lib/journey';
 import ProjectCard from '../components/ProjectCard.astro';
@@ -41,10 +40,6 @@ const show = (key: keyof typeof blocks) => blocks[key].visible;
   <div class="layout">
     <header class="sidebar" data-lenis-prevent>
       <div class="sidebar-top">
-        <div class="identity">
-          <PersonaAvatar />
-          <p class="persona-label" data-persona-text></p>
-        </div>
         <h1 class="name"><a href={withBase('/')}>{profile.name}</a></h1>
 
         <div class="intro">
@@ -214,7 +209,5 @@ const show = (key: keyof typeof blocks) => blocks[key].visible;
       ))}
     </ul>
   </nav>
-  <PersonaAvatar variant="float" />
 </BaseLayout>
 <script src="../scripts/home.js"></script>
-<script src="../scripts/persona.js"></script>

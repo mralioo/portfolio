@@ -66,7 +66,6 @@ Copy-paste message:
 > Hi! Here's my portfolio with my projects, skills and experience as an AI Engineer
 > (LLMs, RAG, agentic systems, Physical AI):
 > **https://mralioo.github.io/portfolio/**
-> Résumé (PDF): https://mralioo.github.io/portfolio/resume.pdf
 
 Direct links into the page:
 
@@ -76,7 +75,6 @@ Direct links into the page:
 | Skills (POC → Production) | <https://mralioo.github.io/portfolio/#skills> |
 | Projects | <https://mralioo.github.io/portfolio/#projects> |
 | Experience | <https://mralioo.github.io/portfolio/#experience> |
-| Résumé PDF | <https://mralioo.github.io/portfolio/resume.pdf> |
 | Blog | <https://mralioo.github.io/portfolio/blog/> |
 
 A QR code pointing at the homepage is in `public/portfolio-qr.svg` (also served at

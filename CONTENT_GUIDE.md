@@ -19,17 +19,8 @@ the matching `.ts` type, and `editor/schema.js`.
 
 ## Avatar looks ("changing hats")
 
-The sidebar avatar swaps between alternate photos as visitors read: each homepage
-section, each POC → Production stage and each tech-stack tab picks a look. The caption
-under your name follows along ("› AI engineer mode"). On phones a small floating avatar
-takes over once the sidebar has scrolled away.
-
-- Looks: `src/data/content/personas.json` (id, caption, image in `public/personas/`).
-  The editor's **Avatar looks** page edits these, and has a switch to turn the effect off.
-- Which look shows where: the `persona` field on sections (`sections.json`), lifecycle
-  stages and tech-stack categories (`skills.json`), plus `languagesPersona`.
-- Source images (full-size AI generations) live in `src/assets/profile_image_types/`,
-  outside `public/`, so they aren't shipped; `public/personas/*.webp` are 320 px crops.
+Removed: the site no longer shows any profile photo. The `persona` fields in
+`sections.json` / `skills.json` / `personas.json` are leftovers and have no visible effect.
 
 ## Add a new blog post
 
@@ -116,10 +107,10 @@ recent-builds list (each with its own `date`), `pastHackathons` the
 one-line "Earlier:" list. The InnoTrans blog post's date lives separately
 in `src/content/blog/nextmove-innotrans-2026.md` front matter.
 
-## Replace your resume or profile photo
+## Resume / profile photo
 
-Drop the new file at `public/resume.pdf` or `public/profile.jpg`, same
-filename, overwriting the old one. No code change needed.
+Not published. To show a resume again, put the PDF in `public/` and set
+`resumeUrl` in `profile.json`.
 
 ---
 

@@ -19,7 +19,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
         <tr class="reveal">
           <td class="year">{post.data.date.toISOString().slice(0, 10)}</td>
           <td>
-            <a href={withBase(`/blog/${post.slug}`)}>{post.data.title}</a>
+            <a href={withBase(`/blog/${post.id}`)}>{post.data.title}</a>
             <p class="desc">{post.data.description}</p>
           </td>
           <td class="tags">

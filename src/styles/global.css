@@ -1556,3 +1556,149 @@ article.prose img.post-cover {
 .content .sec-about > p {
   max-width: 68ch;
 }
+
+/* ---------- Blog: figures with captions ---------- */
+article.prose figure {
+  margin: 2rem 0;
+}
+
+article.prose figure img,
+article.prose figure video {
+  margin: 0;
+}
+
+article.prose figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Blog: CSS-only step-through demo (radio tabs, no JS) ---------- */
+.demo-steps {
+  margin: 2rem 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.demo-steps > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.demo-steps .demo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.8rem;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.demo-steps .demo-tabs label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.demo-steps .demo-tabs label b {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+}
+
+.demo-steps .demo-tabs label:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.demo-steps .demo-panel {
+  display: none;
+  padding: 1rem 1rem 1.2rem;
+  animation: demo-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.demo-steps .demo-panel img {
+  width: 100%;
+  margin: 0 0 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+}
+
+.demo-steps .demo-panel p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.demo-steps .demo-panel p + p {
+  margin-top: 0.5rem;
+}
+
+.demo-steps .demo-panel .demo-kicker {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+#cw-s1:checked ~ .demo-tabs label[for="cw-s1"],
+#cw-s2:checked ~ .demo-tabs label[for="cw-s2"],
+#cw-s3:checked ~ .demo-tabs label[for="cw-s3"],
+#cw-s4:checked ~ .demo-tabs label[for="cw-s4"],
+#cw-s5:checked ~ .demo-tabs label[for="cw-s5"],
+#cw-s6:checked ~ .demo-tabs label[for="cw-s6"] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--text-strong);
+}
+
+#cw-s1:checked ~ .demo-panel.s1,
+#cw-s2:checked ~ .demo-panel.s2,
+#cw-s3:checked ~ .demo-panel.s3,
+#cw-s4:checked ~ .demo-panel.s4,
+#cw-s5:checked ~ .demo-panel.s5,
+#cw-s6:checked ~ .demo-panel.s6 {
+  display: block;
+}
+
+.demo-steps > input:focus-visible ~ .demo-tabs {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+@keyframes demo-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Blog: horizontal phone-screen strip ---------- */
+.phone-strip {
+  display: flex;
+  gap: 1rem;
+  margin: 2rem 0;
+  padding-bottom: 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.phone-strip img {
+  flex: 0 0 auto;
+  width: 180px;
+  margin: 0;
+  border-radius: 14px;
+  border: 1px solid var(--line-soft);
+  scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-steps .demo-panel {
+    animation: none;
+  }
+}

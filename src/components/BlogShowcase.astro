@@ -13,7 +13,7 @@ const [lead, ...rest] = posts;
 const minutes = (p: CollectionEntry<'blog'>) => Math.max(1, Math.round(p.body.split(/\s+/).length / 220));
 const date = (p: CollectionEntry<'blog'>) =>
   p.data.date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
-const url = (p: CollectionEntry<'blog'>) => withBase(`/blog/${p.slug}`);
+const url = (p: CollectionEntry<'blog'>) => withBase(`/blog/${p.id}`);
 ---
 {lead && (
   <div class="bs">

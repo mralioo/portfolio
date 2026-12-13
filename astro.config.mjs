@@ -36,7 +36,7 @@ function rehypeBaseUrls() {
       }
       // inline HTML in Markdown (e.g. <video src="/blog/...">) arrives as raw text
       if (node.type === 'raw' && typeof node.value === 'string') {
-        node.value = node.value.replace(/\b(src|href)="\/(?!\/)/g, (m, attr, offset, str) =>
+        node.value = node.value.replace(/\b(src|href|poster)="\/(?!\/)/g, (m, attr, offset, str) =>
           str.startsWith(`${BASE.slice(1)}/`, offset + m.length) ? m : `${attr}="${BASE}/`
         );
       }

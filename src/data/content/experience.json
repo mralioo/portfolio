@@ -25,6 +25,16 @@
       ],
       "milestones": [
         {
+          "date": "12.2026",
+          "title": "1st place — Elia Group AI Hackathon 2026, Brussels (CorridorWatch)",
+          "link": "/projects/corridorwatch"
+        },
+        {
+          "date": "11.2026",
+          "title": "Built SpareKey's multi-agent case brain in 2 days at Big Berlin Hack 2026 (Arbio track)",
+          "link": "/projects/sparekey"
+        },
+        {
           "date": "10.2026",
           "title": "Built & deployed SupplyGuard in under 6 h at the Nebius × NVIDIA hackathon, with ITUC colleagues",
           "link": "/projects/supplyguard"

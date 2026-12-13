@@ -28,7 +28,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
 // Where each technology shows up, for the Skills explorer's "used in" drawer.
 const usageSources: UsageSource[] = [
   ...experience.map((e) => ({ label: e.org, detail: e.role, href: '#experience', terms: e.stack, text: e.bullets.join(' ') })),
-  ...projects.map((p) => ({ label: p.data.title, detail: 'Project', href: withBase(`/projects/${p.slug}`), terms: p.data.stack, text: p.data.summary })),
+  ...projects.map((p) => ({ label: p.data.title, detail: 'Project', href: withBase(`/projects/${p.id}`), terms: p.data.stack, text: p.data.summary })),
   ...lifecycle.map((l) => ({ label: `Stage ${l.step}`, detail: l.short || l.title, href: '#skills', terms: l.tools, text: l.pitch })),
 ];
 
@@ -135,7 +135,7 @@ const show = (key: keyof typeof blocks) => blocks[key].visible;
                     demo={p.data.demo}
                     badge={p.data.badge}
                     image={p.data.image}
-                    href={withBase(`/projects/${p.slug}`)}
+                    href={withBase(`/projects/${p.id}`)}
                   />
                 ))}
               </ul>

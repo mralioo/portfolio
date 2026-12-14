@@ -56,6 +56,7 @@ const cards = [
       'A four-agent team (Dispatcher, Analyst, Inspector, Writer) turns a plain-language question into a one-screen operator brief. Every number comes from a tool call, never from the model.',
     flavor: 'The model never invents a number. Every figure is traced to a tool call.',
     stack: ['Google ADK', 'FastMCP', 'TabPFN', 'Neo4j'],
+    solutionLabel: 'Our solution',
     href: '/projects/nextmove',
   },
   {
@@ -78,6 +79,7 @@ const cards = [
       'Reads public signals in four languages, verifies every claim and ranks threats by the MW the grid would lose (N-1 on PyPSA). The AI proposes, versioned rules decide.',
     flavor: 'The AI proposes, versioned rules decide. Threats ranked by megawatts, not by noise.',
     stack: ['Multi-agent (Rust)', 'PyPSA', 'Claude', 'deck.gl'],
+    solutionLabel: 'My solution',
     href: '/projects/corridorwatch',
   },
 ];
@@ -191,7 +193,7 @@ const cards = [
                 <p>{c.challenge}</p>
               </div>
               <div class="pk-block">
-                <h5>Our solution</h5>
+                <h5>{c.solutionLabel}</h5>
                 <p>{c.solution}</p>
               </div>
               <ul class="pk-stack" aria-label="Stack">

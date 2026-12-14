@@ -1,6 +1,6 @@
 ---
 title: "CorridorWatch: 1st Place at the Elia Group AI Hackathon 2026"
-description: "We won the Elia Group AI Hackathon in Brussels with CorridorWatch, an open-source early-warning system for the high-voltage grid. It reads public news and social posts in four languages, verifies every claim, and ranks threats by what the grid would actually lose. The AI proposes; versioned rules decide."
+description: "I won the Elia Group AI Hackathon in Brussels with CorridorWatch, an open-source early-warning system for the high-voltage grid. It reads public news and social posts in four languages, verifies every claim, and ranks threats by what the grid would actually lose. The AI proposes; versioned rules decide."
 date: 2026-12-13
 tags: ["agentic-ai", "hackathon", "osint", "grid-security", "responsible-ai", "pypsa", "rust", "elia-group"]
 draft: false
@@ -9,7 +9,7 @@ cover: "/blog/corridorwatch-elia-hackathon-2026/cover.webp"
 
 *Silent when nothing matters. Speaks with evidence when it does.*
 
-**TL;DR:** We won **1st place** at the **Elia Group AI Hackathon 2026** (Brussels, 9–11 December) with
+**TL;DR:** I won **1st place** at the **Elia Group AI Hackathon 2026** (Brussels, 9–11 December) with
 **CorridorWatch**. It turns thousands of public headlines into one cited, grid-ranked case that a security analyst
 can act on. Language models do the reading and arguing. Deterministic, versioned rules make every decision.
 
@@ -21,14 +21,14 @@ can act on. Language models do the reading and arguing. Deterministic, versioned
 ## The win and the challenge
 
 Elia Group runs the high-voltage grid in Belgium (Elia) and in north-east Germany (50Hertz). At their AI Hackathon
-in Brussels, we picked the **Security Risk Intelligence / Crisis Response** challenge: build an OSINT early-warning
+in Brussels, I picked the **Security Risk Intelligence / Crisis Response** challenge: build an OSINT early-warning
 system for the grid.
 
 The format was tight. Build during the event, then a **3-minute pitch and 3 minutes of Q&A**, a pre-recorded demo,
 and one `.pptx`. The jury scored seven criteria: relevance, **actionability** (the weighted one for this
 challenge), reliability, innovation, usability, security & privacy, and scalability & maintainability.
 
-We were a team of two. My teammate took track B (frontend and UX), I took track A (backend and data). I started
+I competed solo and built the whole thing myself, from backend and data to frontend and UX. I started
 preparing on 6 December. Then, on day 1, I interviewed **a security analyst at Elia Group** about their actual working
 day, and that conversation reshaped the whole product.
 
@@ -106,7 +106,7 @@ It works on the phone too:
 
 On 9–10 December a substation fault left **Bernau**, near Berlin, without power for hours. CorridorWatch raised a
 **WARNING**, checked Elia Open Data by itself (no 220/380 kV outage published nearby), and **did not escalate to
-critical** once police ruled out sabotage. Quiet by default, on real data. That is the behaviour we designed for.
+critical** once police ruled out sabotage. Quiet by default, on real data. That is the behaviour I designed for.
 
 ## Architecture and tech stack
 
@@ -160,7 +160,7 @@ and replayable. Even the grid-relevance gate works this way: the LLM proposes *d
 verbatim quote, and a rule makes the call. Unrelated marches and vigils are dismissed with a reason, audited and
 reversible.
 
-**2. Rank by grid impact, not by article count.** Off-the-shelf OSINT tools count mentions. We ask *what does the
+**2. Rank by grid impact, not by article count.** Off-the-shelf OSINT tools count mentions. I ask *what does the
 grid lose if this asset trips?*, and answer it with N-1 physics.
 
 **3. Quiet by default.** No alert unless it matters. Alerts go only to an analyst allowlist. A failing source shows
@@ -173,14 +173,14 @@ lands in a **hash-chained audit log**.
 
 **5. Privacy and legality first.** Public sources only, no logins or paywalls, no profiling of individuals (events,
 places and assets only), personal handles redacted at ingestion, and live social channels disabled until a legal
-sign-off. We explicitly **rejected** automated multi-account social media collection, and wrote it down in an ADR.
+sign-off. I explicitly **rejected** automated multi-account social media collection, and wrote it down in an ADR.
 
 **6. Demo-proof.** The whole system runs **without any LLM key** on a deterministic replay path: cheap,
 offline-capable, and immune to conference Wi-Fi.
 
-## Challenges, and how we got past them
+## Challenges, and how I got past them
 
-**Pivoting on day 1.** After the analyst interview, we dropped a lot of what I had prepared (a scenario studio, a flow
+**Pivoting on day 1.** After the analyst interview, I dropped a lot of what I had prepared (a scenario studio, a flow
 editor, several pages) and rebuilt the app around their real day. It hurt. It was the right call, and the navigation
 you see above is the direct result.
 
@@ -190,13 +190,13 @@ pre-filter plus the LLM-proposes, rule-decides relevance gate took it from 3,136
 **Multi-vendor agents.** OpenWorker has no Python SDK, so the agent runtime is in Rust. One open model emitted
 malformed tool calls; a small streaming proxy that normalises responses fixed it.
 
-**Public data limits.** The public OpenStreetMap Overpass API was overloaded, so we moved the grid model to PyPSA-Eur
+**Public data limits.** The public OpenStreetMap Overpass API was overloaded, so I moved the grid model to PyPSA-Eur
 open data. And there is no public telecom-to-grid dependency data at all.
 
-**Performance.** Audit-log `fsync` ate about 90% of each pipeline cycle until we moved SQLite to WAL mode. A heatmap
+**Performance.** Audit-log `fsync` ate about 90% of each pipeline cycle until I moved SQLite to WAL mode. A heatmap
 layer was too slow on the 3D map, so it became a GPU glow layer.
 
-**Multimodal edges.** The vision model rejects video as a data URL, so we send ffmpeg keyframes. No hosted model
+**Multimodal edges.** The vision model rejects video as a data URL, so I send ffmpeg keyframes. No hosted model
 accepted audio yet.
 
 **Three minutes.** Compressing three days of work into a story that hits seven jury criteria, with an offline demo
@@ -211,12 +211,12 @@ and one `.pptx`, was its own engineering problem.
 - **Legal and privacy constraints are design inputs, not blockers.** Saying no is part of the work.
 - **Small, versioned, tested iterations** let you move fast without breaking the demo.
 - **Pair-programming with an AI agent multiplies output**, but only with clear rules, reviews and tests around it.
-  I built with Claude Code as a coding partner; the decisions, the domain research and the pitch were ours.
+  I built with Claude Code as a coding partner; the decisions, the domain research and the pitch were mine.
 
 ## What comes next
 
-Our ask to the jury was a **6-week pilot** under real conditions, measuring time-to-awareness, false alerts per
-week and analyst hours saved. Today we have a golden replay on synthetic data only, so a measured error rate on real
+My ask to the jury was a **6-week pilot** under real conditions, measuring time-to-awareness, false alerts per
+week and analyst hours saved. Today I have a golden replay on synthetic data only, so a measured error rate on real
 data is the first thing a pilot has to produce. Beyond that:
 
 - a "next action" on every leaderboard card, and a scheduled 07:00 daily brief;
@@ -228,9 +228,8 @@ data is the first thing a pilot has to produce. Beyond that:
 ## Thank you
 
 To the Elia Group organisers for a challenge rooted in a real operational problem, and to the security analyst who
-gave us an hour of their day: that conversation is the reason the product makes sense. To the mentors and the jury
-for sharp questions, and to the other teams for three intense, generous days in Brussels. And to my teammate: two
-people, two tracks, one product.
+gave me an hour of their day: that conversation is the reason the product makes sense. To the mentors and the jury
+for sharp questions, and to the other teams for three intense, generous days in Brussels.
 
 ## Notes
 

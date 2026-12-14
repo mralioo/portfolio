@@ -1,5 +1,5 @@
 ---
-import { withBase } from '../lib/url';
+import { withBase, assetUrl } from '../lib/url';
 
 interface Props {
   title: string;
@@ -39,7 +39,7 @@ const link = href ?? repo ?? demo;
     )}
   </div>
   {image ? (
-    <img class="entry-thumb" src={withBase(image)} alt="" loading="lazy" width="200" height="112" />
+    <img class="entry-thumb" src={assetUrl(image)} alt="" loading="lazy" width="200" height="112" />
   ) : (
     <div class="entry-thumb placeholder" aria-hidden="true">{title.slice(0, 2)}</div>
   )}

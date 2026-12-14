@@ -12,6 +12,14 @@ import contentEditor from './editor/integration.mjs';
 // `/portfolio`, and update BASE below to ''.
 const BASE = '/portfolio';
 
+// Per-deploy version appended to image/video URLs (?v=...). GitHub Pages' CDN
+// can briefly serve empty files while a deploy goes live; browsers cache that
+// empty copy and keep revalidating it with an unchanged ETag, so the image
+// stays blank. A new URL each deploy guarantees a fresh, complete download.
+const BUILD_ID = (process.env.GITHUB_SHA || Date.now().toString(36)).slice(0, 10);
+const versioned = (url) => (url.includes('?') ? url : `${url}?v=${BUILD_ID}`);
+const isMedia = (url) => /\.(webp|png|jpe?g|gif|svg|avif|mp4|webm)$/i.test(url);
+
 // Component code can prefix its own links with `withBase()` (src/lib/url.ts),
 // but Markdown blog/project bodies (e.g. `![...](/blog/post/cover.jpg)`)
 // can't reach that helper — Astro doesn't base-prefix root-absolute paths
@@ -33,11 +41,18 @@ function rehypeBaseUrls() {
         ) {
           node.properties[attr] = BASE + value;
         }
+        const v = attr && node.properties?.[attr];
+        if (attr === 'src' && typeof v === 'string' && v.startsWith(`${BASE}/`) && isMedia(v)) {
+          node.properties.src = versioned(v);
+        }
       }
       // inline HTML in Markdown (e.g. <video src="/blog/...">) arrives as raw text
       if (node.type === 'raw' && typeof node.value === 'string') {
         node.value = node.value.replace(/\b(src|href|poster)="\/(?!\/)/g, (m, attr, offset, str) =>
           str.startsWith(`${BASE.slice(1)}/`, offset + m.length) ? m : `${attr}="${BASE}/`
+        );
+        node.value = node.value.replace(/\b(src|poster)="(\/[^"?]+)"/g, (m, attr, url) =>
+          url.startsWith(`${BASE}/`) && isMedia(url) ? `${attr}="${versioned(url)}"` : m
         );
       }
       if (node.children) node.children.forEach(walk);
@@ -47,6 +62,7 @@ function rehypeBaseUrls() {
 }
 
 export default defineConfig({
+  vite: { define: { __BUILD_ID__: JSON.stringify(BUILD_ID) } },
   site: 'https://mralioo.github.io',
   base: BASE,
   // Visual content editor at /portfolio/__editor — active only under `astro dev`.

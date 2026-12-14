@@ -7,3 +7,11 @@ export function withBase(path: string): string {
   const suffix = path.startsWith('/') ? path : `/${path}`;
   return `${base}${suffix}`;
 }
+
+declare const __BUILD_ID__: string;
+
+// withBase() for images and video, plus a per-deploy version (see
+// astro.config.mjs) so browsers never reuse a stale or empty cached copy.
+export function assetUrl(path: string): string {
+  return `${withBase(path)}?v=${__BUILD_ID__}`;
+}

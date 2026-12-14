@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { withBase } from '../../lib/url';
+import { withBase, assetUrl } from '../../lib/url';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -21,7 +21,7 @@ const { Content } = await render(post);
     <ul class="tag-row">
       {post.data.tags.map((t: string) => <li class="tag">{t}</li>)}
     </ul>
-    {post.data.cover && <img class="post-cover" src={withBase(post.data.cover)} alt="" />}
+    {post.data.cover && <img class="post-cover" src={assetUrl(post.data.cover)} alt="" />}
     <Content />
     <p class="page-actions"><a class="btn" href={withBase('/blog')}>← All posts</a></p>
   </article>

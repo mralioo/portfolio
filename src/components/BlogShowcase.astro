@@ -2,7 +2,7 @@
 // Homepage "Writing" section: the newest post as a large cover story, the
 // rest as image cards. Reading time is estimated from the Markdown body.
 import type { CollectionEntry } from 'astro:content';
-import { withBase } from '../lib/url';
+import { withBase, assetUrl } from '../lib/url';
 
 interface Props {
   posts: CollectionEntry<'blog'>[];
@@ -19,7 +19,7 @@ const url = (p: CollectionEntry<'blog'>) => withBase(`/blog/${p.id}`);
   <div class="bs">
     <a class="bs-lead reveal" href={url(lead)}>
       <div class="bs-media">
-        {lead.data.cover ? <img src={withBase(lead.data.cover)} alt="" loading="lazy" /> : <span class="bs-fallback" aria-hidden="true">✎</span>}
+        {lead.data.cover ? <img src={assetUrl(lead.data.cover)} alt="" loading="lazy" /> : <span class="bs-fallback" aria-hidden="true">✎</span>}
       </div>
       <div class="bs-lead-body">
         <p class="bs-meta"><span class="bs-badge">Latest</span>{date(lead)} · {minutes(lead)} min read</p>
@@ -36,7 +36,7 @@ const url = (p: CollectionEntry<'blog'>) => withBase(`/blog/${p.id}`);
           <li class="reveal" style={`transition-delay:${i * 80}ms`}>
             <a class="bs-card" href={url(p)}>
               <div class="bs-media">
-                {p.data.cover ? <img src={withBase(p.data.cover)} alt="" loading="lazy" /> : <span class="bs-fallback" aria-hidden="true">✎</span>}
+                {p.data.cover ? <img src={assetUrl(p.data.cover)} alt="" loading="lazy" /> : <span class="bs-fallback" aria-hidden="true">✎</span>}
               </div>
               <div class="bs-card-body">
                 <p class="bs-meta">{date(p)} · {minutes(p)} min read</p>

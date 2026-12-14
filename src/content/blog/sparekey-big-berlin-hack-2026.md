@@ -1,7 +1,7 @@
 ---
 title: "SpareKey: What We Built in 30 Hours at Big Berlin Hack 2026"
 description: "No trophy this time, but one of the most intense builds I've done: a multi-agent case manager that takes a guest's broken-heating report all the way to 'fixed'. Eight Gemini agents propose; deterministic guardrails decide."
-date: 2026-12-14
+date: 2026-11-30
 tags: ["agentic-ai", "hackathon", "google-adk", "mcp", "evals", "guardrails", "voice-ai", "big-berlin-hack"]
 draft: false
 cover: "/blog/sparekey-big-berlin-hack-2026/cover.webp"

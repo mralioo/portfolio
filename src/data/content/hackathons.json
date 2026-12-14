@@ -1,0 +1,17 @@
+{
+  "_note": "Hackathons shown in the About trophy case. Sources: GitHub repos (mralioo) and portfolio project pages. result: \"1st\" marks a win; link is optional.",
+  "events": [
+    { "date": "2020-04", "name": "AI for Good Hackathon", "domain": "Social impact", "repo": "https://github.com/mralioo/Hackathon2020" },
+    { "date": "2020-10", "name": "The Climate Challenge", "domain": "Climate" },
+    { "date": "2021-03", "name": "START Hack (SBB challenge)", "domain": "Railway", "repo": "https://github.com/mralioo/start_hack_sbb" },
+    { "date": "2021-10", "name": "Hackergy", "domain": "Energy · solar PV", "repo": "https://github.com/mralioo/Hackergy_PV_Portfolio" },
+    { "date": "2023-09", "name": "Bosch Metaverse Hackathon", "domain": "Industrial XR", "repo": "https://github.com/mralioo/metaverse-bosch-hackathon" },
+    { "date": "2024-03", "name": "Siemens Tech for Sustainability", "domain": "Buildings · sustainability", "repo": "https://github.com/mralioo/ezcleandata_ai" },
+    { "date": "2026-04", "name": "Berlin hackathon → Avecina", "domain": "Healthcare", "link": "/projects/avecina" },
+    { "date": "2026-09", "name": "InnoTrans 2026 Hackathon · AI on Track", "domain": "Railway", "result": "1st", "link": "/projects/nextmove" },
+    { "date": "2026-10", "name": "TabPFN-3.5 Hackathon", "domain": "Railway · tabular ML", "repo": "https://github.com/mralioo/tabpfn_usecase" },
+    { "date": "2026-10", "name": "Nebius × NVIDIA Build Week", "domain": "Supply chain", "link": "/projects/supplyguard" },
+    { "date": "2026-11", "name": "Big Berlin Hack 2026 · Arbio", "domain": "Property ops", "link": "/projects/sparekey" },
+    { "date": "2026-12", "name": "Elia Group Grid Infrastructure Haickathon", "domain": "Energy · grid security", "result": "1st", "link": "/projects/corridorwatch" }
+  ]
+}

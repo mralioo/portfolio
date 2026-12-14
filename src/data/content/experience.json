@@ -6,14 +6,17 @@
       "start": "11.2024",
       "end": "Today",
       "bullets": [
-        "Architect and ship LLM-powered products end to end — from rapid GenAI proof-of-concepts to production deployments.",
-        "Build retrieval-augmented generation (RAG) and agentic workflows with tool calling, grounding, and guardrails.",
-        "Own LLMOps: CI/CD, containerized deployment, experiment tracking, and monitoring for production readiness.",
-        "Run systematic LLM evaluation, benchmarking, and cost/latency optimization.",
-        "Translate business problems into AI solutions with cross-functional and client stakeholders."
+        "Lead the company's AI transformation: identify high-impact use cases and embed AI into everyday processes, tooling and ways of working across teams.",
+        "Automate internal workflows by designing and building internal tools on agentic, multi-agent systems with tool calling, grounding and human-in-the-loop guardrails.",
+        "Design and run AI workshops and enablement sessions that help colleagues use AI tools effectively, safely and responsibly in their daily work.",
+        "Architect and ship LLM-powered solutions end to end, from rapid proofs of concept to production, including RAG and agentic workflows.",
+        "Own LLMOps: CI/CD, containerized deployment, evaluation, monitoring, and cost/latency optimization for production readiness.",
+        "Translate business needs into AI solutions with cross-functional teams and client stakeholders."
       ],
       "stack": [
         "LLMs",
+        "AI agents",
+        "Multi-agent systems",
         "RAG",
         "LangChain",
         "LangGraph",
@@ -23,28 +26,7 @@
         "MLflow",
         "Airflow"
       ],
-      "milestones": [
-        {
-          "date": "12.2026",
-          "title": "1st place — Elia Group AI Hackathon 2026, Brussels (CorridorWatch)",
-          "link": "/projects/corridorwatch"
-        },
-        {
-          "date": "11.2026",
-          "title": "Built SpareKey's multi-agent case brain in 2 days at Big Berlin Hack 2026 (Arbio track)",
-          "link": "/projects/sparekey"
-        },
-        {
-          "date": "10.2026",
-          "title": "Built & deployed SupplyGuard in under 6 h at the Nebius × NVIDIA hackathon, with ITUC colleagues",
-          "link": "/projects/supplyguard"
-        },
-        {
-          "date": "09.2026",
-          "title": "1st place, AI Track — InnoTrans 2026 Hackathon (NextMove)",
-          "link": "/projects/nextmove"
-        }
-      ]
+      "milestones": []
     },
     {
       "role": "Technical Co-Founder & Lead ML Engineer",

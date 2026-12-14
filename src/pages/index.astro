@@ -9,6 +9,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import Lifecycle from '../components/Lifecycle.astro';
 import BlogShowcase from '../components/BlogShowcase.astro';
 import SkillExplorer from '../components/SkillExplorer.astro';
+import TrophyCase from '../components/TrophyCase.astro';
 import type { UsageSource } from '../lib/tech';
 import { profile, socials } from '../data/profile';
 import { experience } from '../data/experience';
@@ -96,6 +97,7 @@ const show = (key: keyof typeof blocks) => blocks[key].visible;
                   <figcaption>my rule of thumb</figcaption>
                 </figure>
               )}
+              <TrophyCase />
             </>
           )}
 
@@ -136,6 +138,7 @@ const show = (key: keyof typeof blocks) => blocks[key].visible;
                     badge={p.data.badge}
                     image={p.data.image}
                     href={withBase(`/projects/${p.id}`)}
+                    id={`project-${p.id}`}
                   />
                 ))}
               </ul>

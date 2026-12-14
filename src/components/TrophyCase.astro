@@ -1,0 +1,1143 @@
+---
+// Trophy case shown after About: two collectible, Pokémon-style trading cards
+// for the hackathon wins (official event artwork, holo foil, tilt, flip down
+// to the challenge and solution), live stats and a rail-style timeline.
+// Data: src/data/content/hackathons.json. Confetti: canvas-confetti (ISC),
+// loaded lazily. Tilt and holo foil are written here (no GPL card CSS used).
+import { getImage } from 'astro:assets';
+import { withBase } from '../lib/url';
+import data from '../data/content/hackathons.json';
+import innotransArt from '../assets/Innotrans_2026.png';
+import eliaArt from '../assets/ultrahack_elia_hack.jpg';
+
+type Ev = { date: string; name: string; domain: string; result?: string; link?: string; repo?: string };
+const events = [...(data.events as Ev[])].sort((a, b) => a.date.localeCompare(b.date));
+const total = events.length;
+const winsCount = events.filter((e) => e.result === '1st').length;
+const years = events.map((e) => Number(e.date.slice(0, 4)));
+const firstYear = Math.min(...years);
+const lastYear = Math.max(...years);
+const inLast = years.filter((y) => y === lastYear).length;
+const domains = new Set(events.map((e) => e.domain.split('·')[0].trim())).size;
+const yearList = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
+const cell = (y: number, m: number) => events.filter((e) => e.date === `${y}-${String(m).padStart(2, '0')}`);
+const perYear = Object.fromEntries(yearList.map((y) => [y, years.filter((v) => v === y).length]));
+const maxYear = Math.max(...Object.values(perYear));
+const span = lastYear - firstYear + 1;
+const projectAnchor = (href: string) => `#project-${href.split('/').pop()}`;
+const indexOf = (href: string) => String(events.findIndex((e) => e.link === href) + 1).padStart(2, '0');
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmt = (d: string) => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
+
+const [railArt, gridArt, gridLogo] = await Promise.all([
+  getImage({ src: innotransArt, width: 760, format: 'webp', quality: 80 }),
+  getImage({ src: eliaArt, width: 760, format: 'webp', quality: 80 }),
+  getImage({ src: eliaArt, width: 540, format: 'webp', quality: 85 }),
+]);
+
+const cards = [
+  {
+    kind: 'rail',
+    type: 'Railway',
+    icon: 'rail',
+    name: 'NextMove',
+    prize: '1st place · AI on Track',
+    event: 'InnoTrans 2026 Hackathon',
+    short: 'InnoTrans 2026 Hackathon',
+    when: '23–25 Sep 2026',
+    where: 'Messe Berlin, Germany',
+    art: railArt.src,
+    artAlt: 'Official InnoTrans 2026 Hackathon “AI on Track” artwork',
+    artPos: '45% 50%',
+    challenge:
+      'When a line is suspended, the railway control room must know fast where passengers reroute, which stations face extra demand and where to send staff, with numbers it can trust.',
+    solution:
+      'A four-agent team (Dispatcher, Analyst, Inspector, Writer) turns a plain-language question into a one-screen operator brief. Every number comes from a tool call, never from the model.',
+    flavor: 'The model never invents a number. Every figure is traced to a tool call.',
+    stack: ['Google ADK', 'FastMCP', 'TabPFN', 'Neo4j'],
+    href: '/projects/nextmove',
+  },
+  {
+    kind: 'grid',
+    type: 'Energy grid',
+    icon: 'bolt',
+    name: 'CorridorWatch',
+    prize: '1st place · Challenge 2: Protect',
+    event: 'Elia Group Grid Infrastructure Haickathon',
+    short: 'Elia Group Haickathon',
+    when: '9–11 Dec 2026',
+    where: 'BeCentral, Brussels, Belgium',
+    art: gridArt.src,
+    artAlt: 'Official Elia Group Grid Infrastructure Haickathon poster',
+    artPos: '50% 100%',
+    logo: gridLogo.src,
+    challenge:
+      'Protect critical grid infrastructure: spot threats to high-voltage corridors early in a flood of public news and social posts, and know which ones really matter.',
+    solution:
+      'Reads public signals in four languages, verifies every claim and ranks threats by the MW the grid would lose (N-1 on PyPSA). The AI proposes, versioned rules decide.',
+    flavor: 'The AI proposes, versioned rules decide. Threats ranked by megawatts, not by noise.',
+    stack: ['Multi-agent (Rust)', 'PyPSA', 'Claude', 'deck.gl'],
+    href: '/projects/corridorwatch',
+  },
+];
+---
+
+<div class="tc" data-tc>
+  <div class="tc-head">
+    <p class="tc-kicker"><span class="tc-pulse" aria-hidden="true"></span>Trophy case</p>
+    <h3 class="tc-title">
+      <button class="tc-big" type="button" data-celebrate aria-label="Celebrate the wins">
+        <span data-count={winsCount}>{winsCount}</span>×
+      </button>
+      <span>first place.<em>Two industries, one approach: vertical AI.</em></span>
+    </h3>
+    <p class="tc-hint">Hover to see the foil · click a card to flip it</p>
+  </div>
+
+  <div class="pk-deck">
+    {cards.map((c) => (
+      <article class="pk-card" data-kind={c.kind} aria-label={`${c.name}: ${c.prize}, ${c.event}, ${c.when}, ${c.where}`}>
+        <div class="pk-tilt">
+          {/* ---------- front ---------- */}
+          <div class="pk-face pk-front">
+            <div class="pk-inner">
+              <header class="pk-header">
+                <span class="pk-stage">Winner</span>
+                <h4 class="pk-name">{c.name}</h4>
+                <span class="pk-hp">1st</span>
+                <span class="pk-type" aria-hidden="true">
+                  {c.icon === 'rail' ? (
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c-4 0-8 .5-8 4v9.5A3.5 3.5 0 0 0 7.5 19L6 20.5v.5h2.2l2-2h3.6l2 2H18v-.5L16.5 19a3.5 3.5 0 0 0 3.5-3.5V6c0-3.5-4-4-8-4m-4.5 15A1.5 1.5 0 1 1 9 15.5 1.5 1.5 0 0 1 7.5 17m3.5-7H6V6h5zm5.5 7a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5m1.5-7h-5V6h5z" /></svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>
+                  )}
+                </span>
+              </header>
+
+              <div class="pk-art">
+                <img src={c.art} alt={c.artAlt} loading="lazy" decoding="async" style={`object-position:${c.artPos}`} />
+                {c.logo && (
+                  <span class="pk-logo-bar">
+                    <span class="pk-logo" role="img" aria-label="Elia Group logo" style={`background-image:url(${c.logo})`}></span>
+                  </span>
+                )}
+                <span class="pk-holo" aria-hidden="true"></span>
+                <span class="pk-sparkle" aria-hidden="true"></span>
+              </div>
+
+              <p class="pk-strip">{c.type} · {c.short}</p>
+
+              <div class="pk-ability">
+                <button class="pk-trophy" type="button" data-celebrate aria-label={`${c.prize}: celebrate`}>
+                  <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <defs>
+                      <linearGradient id={`pkg-${c.kind}`} x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#fff7cc" />
+                        <stop offset=".5" stop-color="#facc15" />
+                        <stop offset="1" stop-color="#b45309" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M16 8h32v10a16 16 0 0 1-32 0z" fill={`url(#pkg-${c.kind})`} />
+                    <path d="M16 12H8a10 10 0 0 0 10 12M48 12h8a10 10 0 0 1-10 12" fill="none" stroke="#d97706" stroke-width="4" />
+                    <path d="M28 33h8v9h-8z" fill="#d97706" />
+                    <path d="M20 44h24l3 10H17z" fill={`url(#pkg-${c.kind})`} />
+                    <text x="32" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="#78350f" font-family="Inter, system-ui, sans-serif">1</text>
+                  </svg>
+                </button>
+                <div>
+                  <p class="pk-ability-label">Achievement</p>
+                  <p class="pk-ability-text">{c.prize}</p>
+                </div>
+              </div>
+
+              <dl class="pk-meta">
+                <div>
+                  <dt>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zm-2 8h14v10H5z" /></svg>
+                    <span class="sr-only">When</span>
+                  </dt>
+                  <dd>{c.when}</dd>
+                </div>
+                <div>
+                  <dt>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5" /></svg>
+                    <span class="sr-only">Where</span>
+                  </dt>
+                  <dd>{c.where}</dd>
+                </div>
+              </dl>
+
+              <p class="pk-flavor">{c.flavor}</p>
+
+              <footer class="pk-foot">
+                <span>Hackathon {c.when.slice(-4)} · ★ Rare holo</span>
+                <button class="pk-flipbtn" type="button" data-flip aria-label={`Flip ${c.name} to read the challenge and solution`}>Flip ↓</button>
+                <span>{indexOf(c.href)}/{String(total).padStart(2, '0')}</span>
+              </footer>
+            </div>
+            <span class="pk-glare" aria-hidden="true"></span>
+          </div>
+
+          {/* ---------- back ---------- */}
+          <div class="pk-face pk-back" aria-hidden="true">
+            <div class="pk-inner pk-back-inner">
+              <header class="pk-back-head">
+                <h4 class="pk-name">{c.name}</h4>
+                <span class="pk-chip-prize">{c.prize}</span>
+              </header>
+              <div class="pk-block">
+                <h5>The challenge</h5>
+                <p>{c.challenge}</p>
+              </div>
+              <div class="pk-block">
+                <h5>Our solution</h5>
+                <p>{c.solution}</p>
+              </div>
+              <ul class="pk-stack" aria-label="Stack">
+                {c.stack.map((s) => <li>{s}</li>)}
+              </ul>
+              <p class="pk-back-meta">{c.when} · {c.where}</p>
+              <div class="pk-back-foot">
+                <a class="pk-link" href={projectAnchor(c.href)} tabindex="-1">Project details ↓</a>
+                <button class="pk-flipbtn" type="button" data-flip tabindex="-1" aria-label={`Flip ${c.name} back to the front`}>Flip ↑</button>
+              </div>
+            </div>
+            <span class="pk-glare" aria-hidden="true"></span>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div class="hm" data-hm>
+    <dl class="hm-kpis">
+      <div><dt>Hackathons</dt><dd><span data-count={total}>{total}</span></dd></div>
+      <div class="is-gold"><dt>1st places</dt><dd><span data-count={winsCount}>{winsCount}</span></dd></div>
+      <div><dt>In {lastYear}</dt><dd><span data-count={inLast}>{inLast}</span></dd></div>
+      <div><dt>Domains</dt><dd><span data-count={domains}>{domains}</span></dd></div>
+      <div><dt>Years</dt><dd><span data-count={span}>{span}</span></dd></div>
+    </dl>
+
+    <div class="hm-panel">
+      <div class="hm-top">
+        <p class="hm-title">{total} hackathons since {firstYear}</p>
+        <p class="hm-legend" aria-hidden="true">
+          Less <i class="l0"></i><i class="l1"></i><i class="l2"></i> More <i class="lw"></i> 1st place
+        </p>
+      </div>
+      <div class="hm-pop" aria-hidden="true" data-hm-pop></div>
+      <div class="hm-scroll">
+        <table class="hm-grid">
+          <caption class="sr-only">Hackathons per month, {firstYear} to {lastYear}</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Year</span></th>
+              {MONTHS.map((m) => <th scope="col">{m.slice(0, 1)}<span class="sr-only">{m.slice(1)}</span></th>)}
+              <th scope="col" class="hm-total"><span class="sr-only">Total</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {yearList.map((y, yi) => (
+              <tr>
+                <th scope="row">{y}</th>
+                {MONTHS.map((m, mi) => {
+                  const evs = cell(y, mi + 1);
+                  const win = evs.some((e) => e.result === '1st');
+                  const lvl = win ? 'w' : Math.min(evs.length, 2);
+                  return (
+                    <td>
+                      <span
+                        class={`hm-cell l${lvl}`}
+                        style={`--i:${yi * 12 + mi}`}
+                        tabindex={evs.length ? 0 : undefined}
+                      >
+                        {evs.length > 0 && (
+                          <span class="hm-tip" hidden>
+                            {evs.map((e) => (
+                              <span class:list={['hm-ev', { 'is-win': e.result === '1st' }]}>
+                                {e.result === '1st' && <i class="hm-badge">1st place</i>}
+                                <b>{e.name}</b>
+                                <em>{m} {y} · {e.domain}</em>
+                              </span>
+                            ))}
+                          </span>
+                        )}
+                        {evs.length > 0 && <span class="sr-only">{evs.map((e) => e.name).join(', ')}</span>}
+                      </span>
+                    </td>
+                  );
+                })}
+                <td class="hm-total">
+                  <span class="hm-bar" style={`--w:${perYear[y] / maxYear}`}></span>
+                  <span class="hm-num">{perYear[y] || ''}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @property --flip {
+    syntax: '<angle>';
+    inherits: true;
+    initial-value: 0deg;
+  }
+
+  .tc {
+    --gold: #facc15;
+    margin-top: 4.5rem;
+    container-type: inline-size;
+  }
+
+  /* ---------- heading ---------- */
+  .tc-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .tc-pulse {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: tc-ping 2.4s infinite;
+  }
+  @keyframes tc-ping {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 60%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 0.6rem transparent; }
+  }
+  .tc-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 0.6rem;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(1.6rem, 3.2cqi, 2.4rem);
+    line-height: 1.1;
+    color: var(--text-strong);
+  }
+  .tc-title em {
+    display: block;
+    color: var(--text);
+    font-size: 0.72em;
+  }
+  .tc-big {
+    flex: none;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: 2.6em;
+    line-height: 0.9;
+    background: linear-gradient(100deg, #fde68a 0%, #f59e0b 30%, #fff7cc 45%, #f59e0b 60%, #b45309 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: tc-shine 4s ease-in-out infinite;
+    transition: transform 0.25s;
+  }
+  .tc-big:hover { transform: scale(1.08) rotate(-4deg); }
+  @keyframes tc-shine {
+    0%, 100% { background-position: 100% 0; }
+    50% { background-position: 0 0; }
+  }
+  .tc-hint {
+    margin: 0 0 1.8rem;
+    font: 0.7rem var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  /* ---------- trading cards ---------- */
+  .pk-deck {
+    display: grid;
+    grid-template-columns: minmax(0, 21rem);
+    justify-content: center;
+    gap: 2rem;
+    perspective: 1400px;
+  }
+  @container (min-width: 600px) {
+    .pk-deck { grid-template-columns: repeat(2, minmax(0, 21rem)); justify-content: space-evenly; }
+  }
+
+  .pk-card.is-flipped { cursor: default; }
+  .pk-card {
+    --rx: 0deg;
+    --ry: 0deg;
+    --mx: 50%;
+    --my: 50%;
+    --o: 0;
+    --flip: 0deg;
+    --frame-a: #fbe38a;
+    --frame-b: #d6a531;
+    position: relative;
+    aspect-ratio: 63 / 88;
+    cursor: pointer;
+    transition: --flip 0.9s cubic-bezier(0.25, 1.35, 0.4, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pk-card[data-kind='rail'] {
+    --t1: #e8fbef;
+    --t2: #a7e3bf;
+    --t-ink: #064e3b;
+    --t-accent: #059669;
+  }
+  .pk-card[data-kind='grid'] {
+    --t1: #fff1e3;
+    --t2: #f9c59a;
+    --t-ink: #7c2d12;
+    --t-accent: #ea580c;
+  }
+  .pk-card.is-flipped { --flip: -180deg; }
+
+  .pk-tilt {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(var(--rx) + var(--flip))) rotateY(var(--ry));
+  }
+
+  .pk-face {
+    position: absolute;
+    inset: 0;
+    padding: 0.6rem;
+    border-radius: 0.95rem;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    /* metallic frame whose sheen follows the pointer */
+    background: linear-gradient(125deg, var(--frame-b), var(--frame-a) 30%, #fffbe6 45%, var(--frame-a) 55%, var(--frame-b));
+    background-size: 220% 220%;
+    background-position: var(--mx) var(--my);
+    box-shadow:
+      0 1px 0 #ffffff80 inset,
+      0 28px 50px -24px #00000080,
+      0 10px 18px -10px #00000066;
+  }
+  .pk-back { transform: rotateX(180deg); }
+
+  .pk-inner {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.55rem 0.65rem 0.45rem;
+    border-radius: 0.45rem;
+    color: #1f2937;
+    background:
+      radial-gradient(120% 60% at 50% 0%, #ffffffaa, transparent 60%),
+      linear-gradient(170deg, var(--t1), var(--t2));
+    box-shadow: inset 0 0 0 1px #00000014;
+  }
+
+  .pk-header {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .pk-stage {
+    padding: 0.08rem 0.35rem;
+    border-radius: 0.25rem;
+    font: 700 0.5rem var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(90deg, #94a3b8, #475569);
+  }
+  .pk-name {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font: 800 clamp(1rem, 4.6cqi, 1.2rem) / 1.1 var(--sans);
+    letter-spacing: -0.01em;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pk-hp {
+    display: flex;
+    align-items: baseline;
+    gap: 0.15rem;
+    font: 800 1.05rem var(--sans);
+    color: #b91c1c;
+  }
+  .pk-hp small {
+    font-size: 0.48rem;
+    letter-spacing: 0.06em;
+  }
+  .pk-type {
+    display: grid;
+    place-items: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    border-radius: 50%;
+    color: #fff;
+    background: radial-gradient(circle at 35% 30%, #ffffff66, transparent 50%), var(--t-accent);
+    box-shadow: 0 1px 2px #0005, inset 0 0 0 1.5px #ffffff88;
+  }
+  .pk-type svg { width: 0.95rem; height: 0.95rem; }
+
+  /* artwork window with rare-holo foil */
+  .pk-art {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 0.2rem;
+    border: 3px solid transparent;
+    background: linear-gradient(135deg, #f8fafc, #94a3b8, #f1f5f9, #64748b) border-box;
+    box-shadow: 0 2px 6px #0004, inset 0 0 0 1px #0003;
+  }
+  .pk-art img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+  .pk-card:hover .pk-art img { transform: scale(1.05); }
+  .pk-logo-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 20%;
+    display: flex;
+    align-items: center;
+    padding-left: 4%;
+    background: linear-gradient(180deg, #0b2a2b 70%, #0b2a2b00);
+  }
+  .pk-logo {
+    display: block;
+    width: 34%;
+    aspect-ratio: 300 / 80;
+    border-radius: 0.2rem;
+    /* crop of the poster's top-left logo: x 40..340, y 40..120 of 1080x1350 */
+    background-repeat: no-repeat;
+    background-size: 360% auto;
+    background-position: 5.1% 3.1%;
+  }
+  .pk-holo,
+  .pk-sparkle {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .pk-holo {
+    mix-blend-mode: color-dodge;
+    background: repeating-linear-gradient(
+      115deg,
+      #ff3d7f55 0%,
+      #ffd86655 5%,
+      #5cffb055 10%,
+      #3ddcff55 15%,
+      #b38cff55 20%,
+      #ff3d7f55 25%
+    );
+    background-size: 300% 300%;
+    background-position: var(--mx) var(--my);
+    opacity: calc(0.18 + var(--o) * 0.6);
+    animation: pk-idle 7s ease-in-out infinite;
+  }
+  .pk-sparkle {
+    mix-blend-mode: overlay;
+    background-image:
+      radial-gradient(circle, #fff 0 1px, transparent 1.5px),
+      radial-gradient(circle, #fff 0 0.8px, transparent 1.3px);
+    background-size: 23px 23px, 37px 37px;
+    background-position: calc(var(--mx) * 0.3) calc(var(--my) * 0.3), calc(var(--mx) * -0.2) 7px;
+    opacity: calc(var(--o) * 0.9);
+  }
+  .pk-card:hover .pk-holo { animation: none; }
+  @keyframes pk-idle {
+    0%, 100% { background-position: 0% 30%; }
+    50% { background-position: 100% 70%; }
+  }
+
+  .pk-glare {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+    background: radial-gradient(circle at var(--mx) var(--my), #ffffffcc 0%, #ffffff33 22%, transparent 55%);
+    opacity: var(--o);
+    transition: opacity 0.35s;
+  }
+
+  .pk-strip {
+    margin: -0.15rem 0.6rem 0;
+    padding: 0.12rem 0.4rem;
+    text-align: center;
+    font: italic 600 0.58rem var(--sans);
+    color: #374151;
+    background: linear-gradient(90deg, transparent, #ffffffb0 15%, #ffffffb0 85%, transparent);
+    border-radius: 0.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pk-ability {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: 0.35rem;
+    background: #ffffff8c;
+    box-shadow: inset 0 0 0 1px #0000000f;
+  }
+  .pk-trophy {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    filter: drop-shadow(0 2px 3px #b4530966);
+    transition: transform 0.25s;
+  }
+  .pk-trophy:hover { transform: rotate(-12deg) scale(1.15); }
+  .pk-trophy svg { width: 100%; height: 100%; display: block; }
+  .pk-ability-label {
+    margin: 0;
+    font: 800 0.52rem var(--sans);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #b91c1c;
+  }
+  .pk-ability-text {
+    margin: 0.05rem 0 0;
+    font: 700 0.8rem / 1.2 var(--sans);
+    color: var(--t-ink);
+  }
+
+  .pk-meta {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0 0.2rem;
+  }
+  .pk-meta > div {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font: 600 0.74rem var(--sans);
+    color: #1f2937;
+  }
+  .pk-meta dt {
+    display: grid;
+    place-items: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--t-accent);
+  }
+  .pk-meta dt svg { width: 0.72rem; height: 0.72rem; }
+  .pk-meta dd { margin: 0; }
+
+  .pk-flavor {
+    margin: auto 0 0;
+    padding: 0.4rem 0.2rem 0;
+    border-top: 1px solid #00000022;
+    font: italic 0.66rem / 1.4 var(--sans);
+    color: #374151;
+  }
+
+  .pk-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    font: 600 0.5rem var(--mono);
+    color: #4b5563;
+  }
+  .pk-flipbtn {
+    flex: none;
+    padding: 0.28rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid #0000001f;
+    background: #ffffffcc;
+    color: #111827;
+    font: 700 0.66rem var(--sans);
+    cursor: pointer;
+    box-shadow: 0 1px 2px #0002;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .pk-flipbtn:hover,
+  .pk-flipbtn:focus-visible { background: #fff; transform: translateY(1px); }
+
+  /* back of the card */
+  .pk-back-inner {
+    gap: 0.55rem;
+    padding: 0.85rem 0.9rem 0.7rem;
+    color: #e2e8f0;
+    background:
+      radial-gradient(90% 55% at 50% 0%, color-mix(in srgb, var(--t-accent) 35%, transparent), transparent 70%),
+      repeating-radial-gradient(circle at 50% 120%, #ffffff06 0 6px, transparent 6px 14px),
+      linear-gradient(170deg, #0f1e3d, #0a1228);
+  }
+  .pk-back-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+  .pk-back .pk-name { color: #f8fafc; flex: none; }
+  .pk-chip-prize {
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    font: 700 0.58rem var(--sans);
+    color: #1c1917;
+    background: linear-gradient(90deg, #fde68a, #f59e0b);
+  }
+  .pk-back h5 {
+    margin: 0 0 0.15rem;
+    font: 800 0.56rem var(--sans);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--t-accent) 60%, #ffffff);
+  }
+  .pk-back .pk-block p {
+    margin: 0;
+    font-size: 0.74rem;
+    line-height: 1.42;
+    color: #cbd5e1;
+  }
+  .pk-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pk-stack li {
+    padding: 0.12rem 0.45rem;
+    border-radius: 0.3rem;
+    font: 0.6rem var(--mono);
+    color: #e2e8f0;
+    background: #ffffff12;
+    border: 1px solid #ffffff22;
+  }
+  .pk-back-meta {
+    margin: 0;
+    font: 0.62rem var(--mono);
+    color: #94a3b8;
+  }
+  .pk-back-foot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pk-link {
+    font: 700 0.8rem var(--sans);
+    color: #fde68a;
+    text-decoration: none;
+  }
+  .pk-link:hover { text-decoration: underline; }
+
+  /* hidden face never takes clicks (fixes link/flip conflicts) */
+  .pk-card:not(.is-flipped) .pk-back,
+  .pk-card.is-flipped .pk-front { pointer-events: none; }
+
+  /* ---------- activity heatmap ---------- */
+  .hm { margin-top: 2.8rem; }
+  .hm-kpis {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin: 0 0 1rem;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .hm-kpis > div {
+    padding: 0.85rem 0.9rem;
+    border-left: 1px solid var(--line-soft);
+  }
+  .hm-kpis > div:first-child { border-left: 0; padding-left: 0; }
+  .hm-kpis dt {
+    font: 0.6rem var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .hm-kpis dd {
+    margin: 0.25rem 0 0;
+    font: 400 clamp(1.7rem, 4cqi, 2.3rem) / 1 'Instrument Serif', Georgia, serif;
+    color: var(--text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .hm-kpis .is-gold dd {
+    background: linear-gradient(100deg, #f59e0b, #fde68a, #d97706);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @container (max-width: 520px) {
+    .hm-kpis { grid-template-columns: repeat(3, 1fr); }
+    .hm-kpis > div:nth-child(4) { border-left: 0; padding-left: 0; }
+    .hm-kpis > div:nth-child(n + 4) { border-top: 1px solid var(--line-soft); }
+  }
+
+  .hm-panel {
+    padding: 1rem 1.1rem 0.9rem;
+    border-radius: 0.9rem;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+  }
+  .hm-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+  .hm-title {
+    margin: 0;
+    font: 600 0.82rem var(--sans);
+    color: var(--text-strong);
+  }
+  .hm-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+    font: 0.62rem var(--mono);
+    color: var(--text-muted);
+  }
+  .hm-legend i {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 3px;
+  }
+  .hm-legend .lw { margin-left: 0.5rem; }
+
+  .hm-scroll { overflow-x: auto; overflow-y: visible; }
+  .hm-grid {
+    border-collapse: separate;
+    border-spacing: 4px;
+    margin-inline: auto;
+  }
+  .hm-grid th {
+    font: 400 0.6rem var(--mono);
+    color: var(--text-muted);
+    text-align: center;
+    padding: 0;
+  }
+  .hm-grid thead th:first-child,
+  .hm-grid tbody th { width: 2.6rem; text-align: left; }
+  .hm-grid td { padding: 0; }
+  .hm-grid .hm-total { width: 5rem; }
+
+  .hm-cell {
+    position: relative;
+    display: block;
+    width: clamp(0.95rem, 3.6cqi, 1.45rem);
+    height: clamp(0.95rem, 3.6cqi, 1.45rem);
+    border-radius: 4px;
+    outline-offset: 2px;
+    transition: transform 0.2s;
+  }
+  .l0, .hm-legend .l0 { background: color-mix(in srgb, var(--text-muted) 14%, transparent); }
+  .l1, .hm-legend .l1 { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .l2, .hm-legend .l2 { background: var(--accent-strong); }
+  .lw, .hm-legend .lw {
+    background: radial-gradient(circle at 35% 30%, #fff7cc, #facc15 45%, #d97706);
+    box-shadow: 0 0 10px #facc15aa;
+  }
+  .hm-cell.lw { animation: hm-glow 2.2s ease-in-out infinite; }
+  @keyframes hm-glow { 50% { box-shadow: 0 0 18px #facc15; } }
+  .hm-cell { outline: 1px solid #0000000a; outline-offset: -1px; }
+  .hm-cell[tabindex] { cursor: pointer; }
+  .hm-cell[tabindex]:hover,
+  .hm-cell[tabindex]:focus-visible { outline: 2px solid var(--text-strong); outline-offset: 1px; }
+
+  /* cells pop in like a contribution graph filling up */
+  .hm:not(.is-in) .hm-cell { opacity: 0; transform: scale(0.3); }
+  .hm.is-in .hm-cell {
+    animation: hm-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    animation-delay: calc(var(--i) * 9ms);
+  }
+  .hm.is-in .hm-cell.lw {
+    animation: hm-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) backwards, hm-glow 2.2s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 9ms), 1s;
+  }
+  @keyframes hm-pop { from { opacity: 0; transform: scale(0.3); } }
+
+  .hm-tip { display: none; }
+  .hm-panel { position: relative; }
+  .hm-pop {
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    top: 0;
+    display: grid;
+    gap: 0.45rem;
+    width: max-content;
+    max-width: 17rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
+    background: #24292f;
+    color: #f6f8fa;
+    font: 0.74rem / 1.35 var(--sans);
+    box-shadow: 0 8px 24px #0006;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 10px)) scale(0.96);
+    transform-origin: 50% 100%;
+    transition: opacity 0.12s, transform 0.12s;
+  }
+  .hm-pop.is-on {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 10px));
+  }
+  .hm-pop::after {
+    content: '';
+    position: absolute;
+    left: var(--ax, 50%);
+    bottom: -5px;
+    width: 10px;
+    height: 10px;
+    background: #24292f;
+    translate: -50% 0;
+    rotate: 45deg;
+  }
+  .hm-pop .hm-ev { display: grid; gap: 0.1rem; }
+  .hm-pop b { font-weight: 600; }
+  .hm-pop em { font-style: normal; font-size: 0.66rem; color: #8b949e; }
+  .hm-pop .hm-badge {
+    justify-self: start;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    font: 700 0.56rem var(--sans);
+    font-style: normal;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #422006;
+    background: linear-gradient(90deg, #fde68a, #f59e0b);
+  }
+
+  .hm-total {
+    position: relative;
+    vertical-align: middle;
+  }
+  .hm-bar {
+    display: block;
+    height: 6px;
+    width: calc(var(--w) * 100%);
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent-strong), var(--accent));
+  }
+  .hm-num {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    font: 0.62rem var(--mono);
+    color: var(--text-muted);
+  }
+  .hm-grid tbody td.hm-total { padding-right: 1.1rem; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tc-pulse,
+    .tc-big,
+    .pk-holo,
+    .hm-cell { animation: none !important; }
+    .hm:not(.is-in) .hm-cell { opacity: 1; transform: none; }
+    .pk-card { transition-duration: 0.01s; }
+    .pk-card:hover .pk-art img { transform: none; }
+  }
+</style>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- confetti (lazy) ----------
+  type Fire = (o: object) => void;
+  let confettiP: Promise<Fire> | null = null;
+  const confetti = () => (confettiP ??= import('canvas-confetti').then((m) => m.default as unknown as Fire));
+  async function celebrate(el: Element, colors = ['#facc15', '#fde68a', '#f59e0b', '#34d399', '#f97316']) {
+    if (reduced) return;
+    const r = el.getBoundingClientRect();
+    const origin = { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight };
+    const fire = await confetti();
+    fire({ particleCount: 80, spread: 70, startVelocity: 34, origin, colors, scalar: 0.85, disableForReducedMotion: true });
+    setTimeout(() => fire({ particleCount: 35, spread: 110, startVelocity: 22, origin, colors, shapes: ['star'], disableForReducedMotion: true }), 160);
+  }
+
+  // ---------- count-up ----------
+  function countUp(el: HTMLElement) {
+    const n = Number(el.dataset.count);
+    if (reduced || !n) return;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 1300);
+      el.textContent = String(Math.round(n * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    el.textContent = '0';
+    requestAnimationFrame(step);
+  }
+
+  // ---------- spring tilt + foil ----------
+  function tilt(card: HTMLElement) {
+    const st = { rx: 0, ry: 0, vx: 0, vy: 0, tx: 0, ty: 0, raf: 0 };
+    const loop = () => {
+      st.vx = (st.vx + (st.tx - st.rx) * 0.08) * 0.8;
+      st.vy = (st.vy + (st.ty - st.ry) * 0.08) * 0.8;
+      st.rx += st.vx;
+      st.ry += st.vy;
+      card.style.setProperty('--rx', `${st.rx.toFixed(2)}deg`);
+      card.style.setProperty('--ry', `${st.ry.toFixed(2)}deg`);
+      const moving = Math.abs(st.vx) + Math.abs(st.vy) + Math.abs(st.tx - st.rx) + Math.abs(st.ty - st.ry) > 0.01;
+      st.raf = moving ? requestAnimationFrame(loop) : 0;
+    };
+    const kick = () => { if (!st.raf) st.raf = requestAnimationFrame(loop); };
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const r = card.getBoundingClientRect();
+      const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      // flipped: tilt gently so the back's links stay under the cursor
+      const k = card.classList.contains('is-flipped') ? -0.25 : 1;
+      st.tx = (0.5 - py) * 18 * k;
+      st.ty = (px - 0.5) * 22 * Math.abs(k);
+      card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+      card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+      card.style.setProperty('--o', '1');
+      kick();
+    });
+    card.addEventListener('pointerleave', () => {
+      st.tx = st.ty = 0;
+      card.style.setProperty('--o', '0');
+      kick();
+    });
+  }
+
+  // ---------- flip down ----------
+  function flipper(card: HTMLElement, celebrated: Set<Element>) {
+    const front = card.querySelector('.pk-front') as HTMLElement;
+    const back = card.querySelector('.pk-back') as HTMLElement;
+    const set = (on: boolean, focus: boolean) => {
+      card.classList.toggle('is-flipped', on);
+      back.setAttribute('aria-hidden', String(!on));
+      front.setAttribute('aria-hidden', String(on));
+      back.querySelectorAll<HTMLElement>('a,button').forEach((el) => (el.tabIndex = on ? 0 : -1));
+      front.querySelectorAll<HTMLElement>('button').forEach((el) => (el.tabIndex = on ? -1 : 0));
+      if (focus) (on ? back.querySelector<HTMLElement>('[data-flip]') : front.querySelector<HTMLElement>('[data-flip]'))?.focus({ preventScroll: true });
+      if (on && !celebrated.has(card)) {
+        celebrated.add(card);
+        celebrate(card);
+      }
+    };
+    card.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('a, .pk-trophy')) return;
+      const fromButton = !!t.closest('[data-flip]');
+      // Back face: only the Flip button turns it over, so links and text stay clickable.
+      if (card.classList.contains('is-flipped') && !fromButton) return;
+      set(!card.classList.contains('is-flipped'), fromButton && e.detail === 0);
+    });
+  }
+
+  // ---------- boot ----------
+  document.querySelectorAll<HTMLElement>('[data-tc]').forEach((root) => {
+    const celebrated = new Set<Element>();
+    root.querySelectorAll<HTMLElement>('.pk-card').forEach((card) => {
+      if (!reduced) tilt(card);
+      flipper(card, celebrated);
+      card.querySelector('.pk-trophy')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        celebrate(e.currentTarget as Element);
+      });
+    });
+    root.querySelector('.tc-big')?.addEventListener('click', (e) => celebrate(e.currentTarget as Element));
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        countUp(en.target as HTMLElement);
+      });
+    }, { threshold: 0.6 });
+    root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => io.observe(el));
+
+    const hm = root.querySelector<HTMLElement>('[data-hm]');
+    const pop = root.querySelector<HTMLElement>('[data-hm-pop]');
+    if (hm && pop) {
+      const panel = pop.parentElement as HTMLElement;
+      const show = (cell: HTMLElement) => {
+        const tip = cell.querySelector('.hm-tip');
+        if (!tip) return;
+        pop.innerHTML = tip.innerHTML;
+        const pr = panel.getBoundingClientRect();
+        const cr = cell.getBoundingClientRect();
+        const cx = cr.left + cr.width / 2 - pr.left;
+        pop.style.left = '0px';
+        pop.classList.add('is-on');
+        const half = pop.offsetWidth / 2;
+        const x = Math.min(pr.width - half - 6, Math.max(half + 6, cx));
+        pop.style.left = `${x}px`;
+        pop.style.top = `${cr.top - pr.top}px`;
+        pop.style.setProperty('--ax', `${half + (cx - x)}px`);
+      };
+      const hide = () => pop.classList.remove('is-on');
+      hm.querySelectorAll<HTMLElement>('.hm-cell[tabindex]').forEach((cell) => {
+        cell.addEventListener('pointerenter', () => show(cell));
+        cell.addEventListener('pointerleave', hide);
+        cell.addEventListener('focus', () => show(cell));
+        cell.addEventListener('blur', hide);
+        cell.addEventListener('click', () => show(cell));
+      });
+      hm.addEventListener('scroll', hide, true);
+
+      const hio = new IntersectionObserver(([en]) => {
+        if (!en.isIntersecting) return;
+        hio.disconnect();
+        hm.classList.add('is-in');
+      }, { threshold: 0.3 });
+      hio.observe(hm);
+    }
+
+    // "Project details" scrolls (site.js handles the smooth glide) to the
+    // project in the Projects section; flash it so the eye finds it.
+    root.querySelectorAll<HTMLAnchorElement>('.pk-link').forEach((a) =>
+      a.addEventListener('click', () => {
+        const el = document.getElementById(a.hash.slice(1));
+        if (!el) return;
+        el.classList.remove('is-spotlit');
+        void el.offsetWidth;
+        el.classList.add('is-spotlit');
+        setTimeout(() => el.classList.remove('is-spotlit'), 2600);
+      }),
+    );
+  });
+</script>

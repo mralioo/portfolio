@@ -801,10 +801,10 @@ ul, ol {
 /* About motto: centred pull quote in a large display serif */
 .motto {
   position: relative;
-  max-width: 78ch;
-  margin: 3.5rem 0 0;
+  margin: 3.5rem auto 0;
   padding: 2.5rem 1rem 0;
   text-align: center;
+  container-type: inline-size;
 }
 
 .motto-mark {
@@ -825,13 +825,20 @@ ul, ol {
 
 .motto blockquote p {
   margin: 0 auto;
-  max-width: 22ch;
   font-family: 'Instrument Serif', Georgia, serif;
-  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-size: clamp(1.5rem, 5cqi, 3rem);
   font-weight: 400;
   line-height: 1.15;
   letter-spacing: -0.01em;
   color: var(--text-strong);
+}
+
+/* One line whenever the column is wide enough (font scales with it);
+   narrow columns wrap instead of overflowing. */
+@container (min-width: 520px) {
+  .motto blockquote p {
+    white-space: nowrap;
+  }
 }
 
 .motto figcaption {
@@ -1552,9 +1559,9 @@ article.prose img.post-cover {
   box-shadow: 0 24px 60px -30px var(--shadow);
 }
 
-/* ---------- About section: left-aligned with the heading ---------- */
+/* ---------- About section: text spans the full content column ---------- */
 .content .sec-about > p {
-  max-width: 68ch;
+  max-width: none;
 }
 
 /* ---------- Blog: figures with captions ---------- */
@@ -1701,4 +1708,26 @@ article.prose figcaption {
   .demo-steps .demo-panel {
     animation: none;
   }
+}
+
+/* Project reached from a trophy card: offset under the top and a brief glow */
+.entry.project[id] {
+  scroll-margin-top: 6rem;
+}
+.entry.project.is-spotlit {
+  border-radius: 14px;
+  animation: project-spotlight 2.6s ease-out;
+}
+@keyframes project-spotlight {
+  0%, 35% {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 40px -8px var(--accent);
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry.project.is-spotlit { animation: none; outline: 2px solid var(--accent); outline-offset: 6px; }
 }

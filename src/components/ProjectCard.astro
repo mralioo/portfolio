@@ -10,11 +10,12 @@ interface Props {
   href?: string;
   badge?: string;
   image?: string;
+  id?: string;
 }
-const { title, summary, stack, repo, demo, href, badge, image } = Astro.props as Props;
+const { title, summary, stack, repo, demo, href, badge, image, id } = Astro.props as Props;
 const link = href ?? repo ?? demo;
 ---
-<li class="entry project reveal">
+<li class="entry project reveal" id={id}>
   <div class="entry-hover" aria-hidden="true"></div>
   <div class="entry-body">
     {badge && <p class="badge">{badge}</p>}
